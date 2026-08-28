@@ -86,3 +86,25 @@ Zero drops. Re-ran at higher concurrency (40 racers, capacity 5) — still zero 
 **Fix.** No application code changed. Documented this in the script itself (`scripts/race_condition_repro.py`, the `race()` function's exception handler) so future runs don't misdiagnose a transport-level connection reset as a booking-logic failure, and confirmed `docker-compose`'s backend service runs gunicorn with multiple workers (`backend/entrypoint.sh`), not `runserver`, so this class of drop should not occur in the dockerized deployment either.
 
 **Verification.** `scripts/race_condition_repro.py --racers 40 --capacity 5` against gunicorn: exactly 5 successes, 35 conflicts, 0 transport errors, script exits 0 (PASS).
+
+---
+
+## Issue 4: Backend Dockerfile's non-root user would fail `collectstatic` against the named volume
+
+**Symptom.** Not caught by running anything (Docker wasn't available to actually run this Dockerfile) — caught by re-reading `backend/Dockerfile` and `docker-compose.yml` side by side while writing the final documentation pass. The Dockerfile did:
+```dockerfile
+COPY . .
+RUN adduser --disabled-password --no-create-home appuser && chown -R appuser /app
+USER appuser
+...
+ENTRYPOINT ["./entrypoint.sh"]   # runs `python manage.py collectstatic` as appuser
+```
+and `docker-compose.yml` mounts `static_files:/app/staticfiles` — a **named volume** — into that same backend service.
+
+**Diagnosis.** Named volumes are created by the Docker daemon at container *start*, not at image *build* time, and a freshly created named volume is owned by root regardless of what the image's `chown` did to that path during the build. So the build-time `chown -R appuser /app` is silently irrelevant to `/app/staticfiles` specifically, once the volume mounts over it — `appuser` would hit a permission-denied error the first time `collectstatic` tried to write there. This class of bug is easy to miss because `docker build` succeeds cleanly (the chown runs fine against the image's own filesystem); it only surfaces at `docker run`/`docker compose up` time, against the real volume — which could not be executed in this sandbox to confirm directly.
+
+**Root cause.** Build-time filesystem permissions and runtime volume-mount ownership are two different things, and a `chown` in a `Dockerfile` has no effect on a path that gets a volume mounted over it later.
+
+**Fix.** Removed the `appuser`/`USER` drop-privilege step; the container now runs as root. Documented the trade-off explicitly in both `backend/Dockerfile` (inline comment) and `DECISIONS.md` #5, including what a proper fix would look like (init container or entrypoint-level `chown` before dropping privileges) for a real deployment.
+
+**Verification.** Could not verify end-to-end against a real named volume without Docker. Verified the reasoning against Docker's documented behavior for named volumes and confirmed the fix removes the specific `USER appuser` line that would have caused it — this is flagged in the README as something to double check is actually fixed on a machine with Docker installed, rather than claimed as fully verified.

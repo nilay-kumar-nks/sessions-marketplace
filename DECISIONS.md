@@ -83,3 +83,18 @@ The assignment asks explicitly which invariants are protected where, and why a f
 
 The frontend in this project (`SessionDetail.jsx`) does display `remaining_seats` from the API and disables the button when it's `0` — but that is explicitly a UX hint, not the enforcement mechanism, and the code comment there says so. Every booking attempt still goes to the backend and the backend's transactional response (200/201 vs. 409) is the only thing the UI trusts as the actual outcome.
 
+---
+
+## 5. Running the backend container as root instead of a dropped-privilege `appuser`
+
+**Ambiguity/problem.** Container security best practice is "don't run as root." An earlier version of `backend/Dockerfile` did exactly that: created an `appuser`, `chown -R`'d `/app` to it at build time, and switched to it with `USER appuser` before the entrypoint ran `collectstatic`, which writes into `/app/staticfiles`.
+
+**Options considered.**
+- **Keep the non-root `appuser`** and separately fix the volume ownership (e.g. an init container or a `chown` step that runs as root before dropping privileges in the entrypoint itself, using something like `gosu`/`su-exec`).
+- **Drop the non-root user entirely** and run the container as root.
+
+**Choice made.** Run as root for this assignment (see the comment left in `backend/Dockerfile` explaining why).
+
+**Trade-off.** The reason this matters at all: `/app/staticfiles` in `docker-compose.yml` is a *named volume* (`static_files:/app/staticfiles`), not a path baked into the image. Docker creates named volumes fresh, owned by root, at container start — **after** the image's build-time `chown -R appuser /app` already ran. So the chown is silently overridden by the volume mount, and `appuser` gets a permission-denied error the first time `collectstatic` tries to write into that directory — a failure that only appears at container *runtime* against the real volume, not during `docker build`, which is exactly the kind of thing that ships unnoticed. Running as root sidesteps the mismatch entirely and keeps the entrypoint script simple, at the cost of not following container-hardening best practice. For a real production deployment this should be revisited with a proper fix (init container to `chown` the volume once, or a fixed UID shared between image and volume) rather than left as root indefinitely — flagged here and in the README's "what I'd improve" section rather than silently accepted.
+
+
