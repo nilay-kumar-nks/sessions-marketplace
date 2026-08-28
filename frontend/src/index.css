@@ -1,0 +1,125 @@
+:root {
+  --color-bg: #f7f7f9;
+  --color-surface: #ffffff;
+  --color-border: #e2e2e7;
+  --color-text: #1a1a1f;
+  --color-muted: #6b6b76;
+  --color-primary: #2f5bea;
+  --color-danger: #d1453b;
+  --color-success: #1c8a4b;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.app-shell { min-height: 100vh; display: flex; flex-direction: column; }
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 1.5rem;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+.navbar .brand { font-weight: 700; text-decoration: none; color: var(--color-text); }
+.nav-links { display: flex; gap: 1rem; align-items: center; }
+.nav-links a { text-decoration: none; color: var(--color-text); }
+
+.main-content { flex: 1; max-width: 900px; margin: 0 auto; padding: 2rem 1.5rem; width: 100%; }
+
+.centered-card {
+  max-width: 420px;
+  margin: 3rem auto;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 2rem;
+  text-align: center;
+}
+
+.oauth-buttons { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1.5rem; }
+
+.btn {
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  background: var(--color-primary);
+  color: white;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-secondary { background: var(--color-surface); color: var(--color-text); }
+.btn-danger { background: var(--color-danger); }
+.btn-small { padding: 0.3rem 0.6rem; font-size: 0.8rem; margin-left: 0.4rem; }
+.btn-google { background: #ffffff; color: #1a1a1f; }
+.btn-github { background: #1a1a1f; color: #fff; }
+
+.muted { color: var(--color-muted); }
+.error-text { color: var(--color-danger); }
+.success-text { color: var(--color-success); }
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.session-card {
+  display: block;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 1rem;
+  text-decoration: none;
+  color: var(--color-text);
+}
+.session-card:hover { border-color: var(--color-primary); }
+
+.badge {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  margin-right: 0.4rem;
+}
+.badge-ok { background: #e6f4ea; color: var(--color-success); }
+.badge-full { background: #fdeceb; color: var(--color-danger); }
+.badge-muted { background: #eee; color: var(--color-muted); }
+
+.detail-page { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 10px; padding: 1.5rem; }
+
+.session-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 1.2rem;
+  margin: 1rem 0 2rem;
+  max-width: 480px;
+}
+.session-form input, .session-form textarea {
+  padding: 0.5rem;
+  border-radius: 6px;
+  border: 1px solid var(--color-border);
+  font-size: 0.9rem;
+  width: 100%;
+}
+.session-form label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.85rem; color: var(--color-muted); }
+.form-actions { display: flex; gap: 0.5rem; }
+
+.table { width: 100%; border-collapse: collapse; }
+.table th, .table td { text-align: left; padding: 0.5rem; border-bottom: 1px solid var(--color-border); }
+
+.booking-list { list-style: none; padding: 0; }
+.booking-list li { padding: 0.6rem 0; border-bottom: 1px solid var(--color-border); display: flex; align-items: center; gap: 0.5rem; }
